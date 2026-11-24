@@ -4,7 +4,7 @@ Custom split 3x6+3 (42-key, Corne layout) **electrostatic capacitive** keyboard.
 One STM32F072CBT6 per half, both halves electrically identical and running the
 **same firmware image** (handedness strap on C13). Firmware side it is a thin
 wrapper around the unmodified **cipulot common EC driver**
-(`keyboards/cipulot/common`), so it rides qmk master and gets Cipulot's VIA
+(`keyboards/tcy/other/cipulot/common`), so it rides qmk master and gets Cipulot's VIA
 per-key calibration (APC / Rapid Trigger, bottoming calibration, SOCD) for free.
 
 Hardware topology per half (same electrical design as ssbb/tako rev0 and
@@ -44,8 +44,8 @@ VIA is always on (the split RPC handler lives in the driver's `via_ec.c`).
 
 ```bash
 cd ~/Documents/dev/workspaces/qmk/qmk_userspace
-qmk compile -j 0 -kb tcy/corne_ec -km tcy       # shared users/tcy keymap
-qmk compile -j 0 -kb tcy/corne_ec -km default
+qmk compile -j 0 -kb tcy/tp_ec -km tcy       # shared users/tcy keymap
+qmk compile -j 0 -kb tcy/tp_ec -km default
 ```
 
 Flash the same `.bin` to both halves (`stm32-dfu`: BOOT0 button, or `QK_BOOT`).
