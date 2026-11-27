@@ -1,6 +1,6 @@
 /* Corne EC F072 — split 3x6+3 EC keyboard, STM32F072CBT6 on each half.
  *
- * Runs the unmodified cipulot common EC driver (keyboards/cipulot/common),
+ * Runs the unmodified cipulot common EC driver (keyboards/tcy/other/cipulot/common),
  * hardware topology per half: 1x 74HC4051 analog mux -> OPA350 op-amp buffer
  * -> ADC, one discharge pin, 4 drive (row) lines. Same electrical design as
  * ssbb/tako rev0 / cipulot ec_split_60, retargeted to the F072 (Cortex-M0).
@@ -13,15 +13,29 @@
 #define MATRIX_ROWS 8
 #define MATRIX_COLS 6
 
-/* Corne thumb row only has 3 keys per half: left thumbs sit in [3,3..5],
- * right thumbs in [7,3..5] (right half columns are mirrored, col 0 = pinky).
- * The other 6 positions don't exist — skip them in the EC scan. */
-#define UNUSED_POSITIONS_LIST {{3, 0}, {3, 1}, {3, 2}, {7, 0}, {7, 1}, {7, 2}}
+/* Positions the EC scan skips (no ADC read, no state update).
+ *
+ * The cipulot driver scans all MATRIX_ROWS (8) on EACH half, but only the
+ * first MATRIX_ROWS/2 are physical: QMK's split code copies raw rows 0..3
+ * of the local scan into matrix[thisHand..], so rows 4..7 of a local scan
+ * are always discarded. Skipping them halves the per-half scan time.
+ *
+ * Row 3 is the thumb row: only cols 3..5 exist. The right half scans the
+ * same local rows/cols (mirroring is done by the layout). */
+// clang-format off
+#define UNUSED_POSITIONS_LIST { \
+    {3, 0}, {3, 1}, {3, 2}, \
+    {4, 0}, {4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 5}, \
+    {5, 0}, {5, 1}, {5, 2}, {5, 3}, {5, 4}, {5, 5}, \
+    {6, 0}, {6, 1}, {6, 2}, {6, 3}, {6, 4}, {6, 5}, \
+    {7, 0}, {7, 1}, {7, 2}, {7, 3}, {7, 4}, {7, 5}  \
+}
+// clang-format on
 
-/* The cipulot driver loops row_pins[MATRIX_ROWS]; only the first
- * MATRIX_ROWS/2 rows exist per half. Pad with B2 (kept low, reads noise
- * floor -> never a press) like ec_split_60 pads with C13. B2 is therefore
- * sacrificed: it gets strobed during the dummy scans, don't wire it. */
+/* The cipulot driver indexes row_pins[MATRIX_ROWS]; only the first
+ * MATRIX_ROWS/2 rows exist per half. Pad with B2 like ec_split_60 pads
+ * with C13. Rows 4..7 are in UNUSED_POSITIONS_LIST so B2 is never
+ * strobed, but it is still driven as a low output — don't wire it. */
 #define MATRIX_ROW_PINS {B12, B13, B14, B15, B2, B2, B2, B2}
 
 #define AMUX_COUNT 1
