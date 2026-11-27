@@ -83,7 +83,8 @@
 #define SERIAL_USART_TX_PAL_MODE 1
 #define SERIAL_USART_RX_PAL_MODE 1
 
-#define SPLIT_TRANSACTION_IDS_KB RPC_ID_VIA_CMD
+/* RPC_ID_KB_FLASH_LEFT: right -> left "jump to the ROM bootloader" (flash_left.c) */
+#define SPLIT_TRANSACTION_IDS_KB RPC_ID_VIA_CMD, RPC_ID_KB_FLASH_LEFT
 
 /* ── Reserved peripherals (users/tcy STM32F072 conventions) ─────────────
  * These pins are deliberately NOT used by the EC matrix so a pointing
