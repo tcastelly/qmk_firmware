@@ -69,12 +69,21 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * white near 410 mA. */
 #define RGBLIGHT_LIMIT_VAL 30
 
-/* Effects are limited to the ones that light the whole chain ONE colour. The
- * slave protocol is a single "set all LEDs" register (255), so per-LED effects
- * (swirl, knight, snake, static gradient) would collapse to whatever colour
- * LED 0 happens to hold and just look broken. Breathing and rainbow mood are
- * global by construction and survive the round trip intact. */
+/* Effects are limited to the ones that light the whole chain ONE colour, so
+ * the driver can paint each half in a single "set all" write (see
+ * users/tcy/attiny85_rgb/rgblight_attiny85.c). Per-LED effects (swirl, knight,
+ * snake, gradient) would also work — the slave accepts per-LED frames — but
+ * cost ~25 ms of I2C2 per frame next to the MCP23017 matrix scan.
+ *
+ * The 2 front LEDs per half (L29/L26) are NOT rgblight's: they are the layer
+ * indicator, coloured by tcy_rgb_indicator_color() in the keymap. */
 #define RGBLIGHT_EFFECT_BREATHING
 #define RGBLIGHT_EFFECT_RAINBOW_MOOD
+
+/* Purple breathing, as on the crkbd (COLOR_PURPLE is HSV 191/255). Only used
+ * on an EEPROM reset; the keymap also forces it at boot, like the crkbd. */
+#define RGBLIGHT_DEFAULT_MODE RGBLIGHT_MODE_BREATHING
+#define RGBLIGHT_DEFAULT_HUE 191
+#define RGBLIGHT_DEFAULT_SAT 255
 
 #include "users/tcy/stm32/config.h"
